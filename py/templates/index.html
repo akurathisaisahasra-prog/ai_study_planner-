@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Planner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background">
+        <div class="blob blob1"></div>
+        <div class="blob blob2"></div>
+    </div>
+    
+    <nav class="top-nav">
+        <a href="/" class="active">Home</a>
+        <a href="/schedule">Schedule</a>
+        <a href="/timer">Timer</a>
+        <a href="/analytics">Analytics</a>
+    </nav>
+    
+    <div class="container glass">
+        <h1>AI Study Planner</h1>
+        <p class="subtitle">Optimize your learning with smart scheduling.</p>
+        
+        <form action="/add" method="POST" class="study-form">
+            <div class="input-group">
+                <label for="subject">Subject / Topic</label>
+                <input type="text" id="subject" name="subject" placeholder="e.g. Linear Algebra" required>
+            </div>
+            
+            <div class="row">
+                <div class="input-group">
+                    <label for="deadline">Days until exam</label>
+                    <input type="number" id="deadline" name="deadline" min="0" placeholder="e.g. 5" required>
+                </div>
+                <div class="input-group">
+                    <label for="hours">Hours needed</label>
+                    <input type="number" id="hours" name="hours" min="0.5" step="0.5" placeholder="e.g. 10" required>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn primary">Add to Plan</button>
+        </form>
+
+        <div class="actions">
+            <a href="/schedule" class="btn secondary">View Schedule</a>
+        </div>
+    </div>
+</body>
+</html>

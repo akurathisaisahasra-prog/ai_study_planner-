@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pomodoro Timer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background">
+        <div class="blob blob1"></div>
+        <div class="blob blob2"></div>
+    </div>
+    
+    <nav class="top-nav">
+        <a href="/">Home</a>
+        <a href="/schedule">Schedule</a>
+        <a href="/timer" class="active">Timer</a>
+        <a href="/analytics">Analytics</a>
+    </nav>
+    
+    <div class="container glass">
+        <h1>Focus Timer</h1>
+        <p class="subtitle">Track your actual study time</p>
+        
+        <div class="timer-controls">
+            <div class="input-group">
+                <label for="subject-select">Select Subject</label>
+                <select id="subject-select">
+                    {% for subject in subjects %}
+                        <option value="{{ subject }}">{{ subject }}</option>
+                    {% endfor %}
+                    {% if not subjects %}
+                        <option value="General Study">General Study</option>
+                    {% endif %}
+                </select>
+            </div>
+            
+            <div class="timer-display" id="timer-display">25:00</div>
+            
+            <div class="actions center">
+                <button id="start-btn" class="btn primary">Start</button>
+                <button id="pause-btn" class="btn secondary" style="display:none;">Pause</button>
+                <button id="stop-btn" class="btn danger" disabled>Finish</button>
+            </div>
+            <p id="save-status" class="status-msg"></p>
+        </div>
+    </div>
+
+    <script>
+        let timeLeft = 25 * 60; // 25 minutes
+        let timerInterval = null;
+        let isRunning = false;
+        let initialTime = timeLeft;
+
+        const display = document.getElementById('timer-display');
+        const startBtn = document.getElementById('start-btn');
+        const pauseBtn = document.getElementById('pause-btn');
+        const stopBtn = document.getElementById('stop-btn');
+        const statusMsg = document.getElementById('save-status');
+        const subjectSelect = document.getElementById('subject-select');
+
+        function updateDisplay() {
+            const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+            const s = (timeLeft % 60).toString().padStart(2, '0');
+            display.textContent = `${m}:${s}`;
+        }
+
+        startBtn.addEventListener('click', () => {
+            if (!isRunning) {
+                isRunning = true;
+                stopBtn.disabled = false;
+                startBtn.style.display = 'none';
+                pauseBtn.style.display = 'inline-block';
+                statusMsg.textContent = '';
+                
+                timerInterval = setInterval(() => {
+                    if (timeLeft > 0) {
+                        timeLeft--;
+                        updateDisplay();
+                    } else {
+                        finishSession();
+                    }
+                }, 1000);
+            }
+        });
+
+        pauseBtn.addEventListener('click', () => {
+            if (isRunning) {
+                clearInterval(timerInterval);
+                isRunning = false;
+                startBtn.style.display = 'inline-block';
+                startBtn.textContent = 'Resume';
+                pauseBtn.style.display = 'none';
+            }
+        });
+
+        stopBtn.addEventListener('click', () => {
+            finishSession();
+        });
+
+        function finishSession() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            
+            const timeSpentSecs = initialTime - timeLeft;
+            const timeSpentMins = +(timeSpentSecs / 60).toFixed(2);
+            const subject = subjectSelect.value;
+            
+            if (timeSpentMins > 0) {
+                fetch('/save_session', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ subject: subject, duration_minutes: timeSpentMins })
+                }).then(res => res.json()).then(data => {
+                    if (data.status === 'success') {
+                        statusMsg.textContent = `Saved ${timeSpentMins} mins for ${subject}!`;
+                        statusMsg.className = 'status-msg success';
+                    }
+                });
+            }
+            
+            // Reset
+            timeLeft = initialTime;
+            updateDisplay();
+            startBtn.style.display = 'inline-block';
+            startBtn.textContent = 'Start';
+            pauseBtn.style.display = 'none';
+            stopBtn.disabled = true;
+        }
+
+        updateDisplay();
+    </script>
+</body>
+</html>

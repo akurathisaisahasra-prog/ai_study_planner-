@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Optimized Schedule</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background">
+        <div class="blob blob1"></div>
+        <div class="blob blob2"></div>
+    </div>
+    
+    <nav class="top-nav">
+        <a href="/">Home</a>
+        <a href="/schedule" class="active">Schedule</a>
+        <a href="/timer">Timer</a>
+        <a href="/analytics">Analytics</a>
+    </nav>
+    
+    <div class="container glass wide">
+        <h1>Your Optimized Schedule</h1>
+        <p class="subtitle">Here is your AI-prioritized study plan.</p>
+        
+        {% if tasks %}
+            <div class="schedule-grid">
+                {% for task in tasks %}
+                <div class="card glass {% if loop.index == 1 %}top-priority{% endif %}">
+                    <div class="card-header">
+                        <h2>{{ task.subject }}</h2>
+                        <span class="badge">Priority: {{ task.priority_score }}</span>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Deadline:</strong> {{ task.deadline }} days</p>
+                        <p><strong>Effort:</strong> {{ task.hours_needed }} hours</p>
+                    </div>
+                    {% if loop.index == 1 %}
+                    <div class="card-footer">
+                        <p class="highlight">🔥 Start with this!</p>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>No tasks added yet.</p>
+            </div>
+        {% endif %}
+        
+        <div class="actions center">
+            <a href="/" class="btn secondary">Add Another Task</a>
+            <form action="/clear" method="POST" style="display:inline;">
+                <button type="submit" class="btn danger">Clear Schedule</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

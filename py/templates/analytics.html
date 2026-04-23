@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productivity Analytics</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background">
+        <div class="blob blob1"></div>
+        <div class="blob blob2"></div>
+    </div>
+    
+    <nav class="top-nav">
+        <a href="/">Home</a>
+        <a href="/schedule">Schedule</a>
+        <a href="/timer">Timer</a>
+        <a href="/analytics" class="active">Analytics</a>
+    </nav>
+    
+    <div class="container glass wide">
+        <h1>Analytics & History</h1>
+        <p class="subtitle">Understand your study habits and productivity.</p>
+        
+        <div class="analytics-grid">
+            <div class="card glass">
+                <div class="card-header">
+                    <h2>Most Productive Day</h2>
+                </div>
+                <div class="card-body">
+                    <p class="big-stat">{{ productive_day }}</p>
+                </div>
+            </div>
+            
+            <div class="card glass">
+                <div class="card-header">
+                    <h2>Time by Subject</h2>
+                </div>
+                <div class="card-body stat-list">
+                    {% if subject_stats %}
+                        {% for stat in subject_stats %}
+                        <div class="stat-row">
+                            <span class="stat-label">{{ stat.subject }}</span>
+                            <span class="stat-value">{{ "%.1f"|format(stat.duration_minutes) }} mins</span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p>No data yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">Session History</h2>
+        {% if history %}
+            <div class="history-list">
+                {% for session in history %}
+                <div class="history-item glass">
+                    <div class="history-date">{{ session.date }}</div>
+                    <div class="history-subject">{{ session.subject }}</div>
+                    <div class="history-duration">{{ "%.1f"|format(session.duration_minutes) }} mins</div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>You haven't tracked any study sessions yet.</p>
+                <a href="/timer" class="btn primary mt-4">Start a Timer</a>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
